@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Peran {
+  MAHASISWA
+  ADMIN
+  TEKNISI
+}
+
+enum Status {
+  DILAPORKAN
+  DIVERIFIKASI
+  DIKERJAKAN
+  SELESAI
+  DITOLAK
+}
+
+model User {
+  id           Int             @id @default(autoincrement())
+  nama         String
+  email        String          @unique
+  passwordHash String
+  peran        Peran           @default(MAHASISWA)
+  laporan      Report[]        @relation("pelapor")
+  tugas        Report[]        @relation("teknisi")
+  riwayat      StatusHistory[]
+}
+
+model Location {
+  id      Int      @id @default(autoincrement())
+  gedung  String
+  lantai  String
+  ruangan String
+  laporan Report[]
+}
+
+model Report {
+  id         Int             @id @default(autoincrement())
+  pelapor    User            @relation("pelapor", fields: [pelaporId], references: [id])
+  pelaporId  Int
+  teknisi    User?           @relation("teknisi", fields: [teknisiId], references: [id])
+  teknisiId  Int?
+  location   Location        @relation(fields: [locationId], references: [id])
+  locationId Int
+  kategori   String
+  deskripsi  String
+  foto       String?
+  fotoBukti  String?
+  status     Status          @default(DILAPORKAN)
+  dibuatPada DateTime        @default(now())
+  riwayat    StatusHistory[]
+}
+
+model StatusHistory {
+  id         Int      @id @default(autoincrement())
+  report     Report   @relation(fields: [reportId], references: [id])
+  reportId   Int
+  status     Status
+  diubahOleh User     @relation(fields: [userId], references: [id])
+  userId     Int
+  catatan    String?
+  waktu      DateTime @default(now())
+}
