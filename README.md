@@ -11,7 +11,7 @@ Next.js, TypeScript, Tailwind CSS
 - [x] Halaman utama
 - [x] Tampilan form laporan (/laporan/baru)
 - [x] Database
-- [ ] Simpan laporan dari form
+- [x] Simpan laporan dari form
 - [ ] Login 3 peran
 
 ## Cara menjalankan
