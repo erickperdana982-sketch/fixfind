@@ -23,7 +23,9 @@ export default async function LaporanSaya() {
       <ul className="mt-4 flex flex-col gap-3">
         {daftar.map((l) => (
           <li key={l.id} className="border rounded p-3">
-            <p className="font-bold">{l.kategori}</p>
+           <Link href={`/laporan/${l.id}`} className="font-bold underline">
+  {l.kategori}
+</Link>
             <p>{l.location.gedung} - {l.location.ruangan}</p>
             <p>{l.deskripsi}</p>
             <p className="text-sm text-blue-700">{l.status}</p>
