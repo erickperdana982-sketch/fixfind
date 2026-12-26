@@ -27,6 +27,7 @@ export default async function DetailLaporan({
       <h1 className="text-2xl font-bold mt-4">{laporan.kategori}</h1>
       <p>{laporan.location.gedung} - {laporan.location.ruangan}</p>
       <p className="mt-2">{laporan.deskripsi}</p>
+      {laporan.foto && <img src={laporan.foto} alt="Foto kerusakan" className="mt-3 rounded" />}
 
       <h2 className="font-bold mt-6 mb-2">Riwayat status</h2>
       <ul className="flex flex-col gap-3">
