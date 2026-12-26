@@ -10,7 +10,7 @@ Next.js, TypeScript, Tailwind CSS
 - [x] Merancang alur status dan database
 - [x] Halaman utama
 - [x] Tampilan form laporan (/laporan/baru)
-- [ ] Database
+- [x] Database
 - [ ] Simpan laporan dari form
 - [ ] Login 3 peran
 
