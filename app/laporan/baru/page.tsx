@@ -1,4 +1,11 @@
-export default function BuatLaporan() {
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+export default async function BuatLaporan() {
+  const lokasi = await prisma.location.findMany({
+    orderBy: { ruangan: "asc" },
+  });
   return (
     <main className="max-w-md mx-auto p-6">
       <h1 className="text-2xl font-bold mb-4">Buat Laporan</h1>
@@ -16,10 +23,13 @@ export default function BuatLaporan() {
 
         <label className="flex flex-col gap-1">
           Ruangan
-          <select className="border rounded p-2">
-            <option>Gedung A - Lantai 2 - A204</option>
-            <option>Gedung B - Lantai 1 - B101</option>
-          </select>
+          <select name="locationId" className="border rounded p-2">
+  {lokasi.map((l) => (
+    <option key={l.id} value={l.id}>
+      {l.gedung} - Lantai {l.lantai} - {l.ruangan}
+    </option>
+  ))}
+</select>
         </label>
 
         <label className="flex flex-col gap-1">
