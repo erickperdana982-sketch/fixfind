@@ -19,7 +19,7 @@ async function kirimLaporan(data: FormData) {
     },
   });
 
-  redirect("/");
+  redirect("/laporan");
 }
 
 export default async function BuatLaporan() {
