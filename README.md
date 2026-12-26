@@ -12,6 +12,12 @@ Next.js, TypeScript, Tailwind CSS
 - [x] Tampilan form laporan (/laporan/baru)
 - [x] Database
 - [x] Simpan laporan dari form
+- [x] Halaman Laporan Saya
+- [x] Verifikasi dan penolakan oleh admin
+- [x] Pembaruan status oleh teknisi
+- [x] Detail laporan dan riwayat status
+- [x] Unggah foto kerusakan
+- [ ] Foto bukti perbaikan
 - [ ] Login 3 peran
 
 ## Cara menjalankan
