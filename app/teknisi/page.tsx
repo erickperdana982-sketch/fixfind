@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { unggahFoto } from "@/lib/foto";
 
 async function ubahStatus(data: FormData) {
   "use server";
@@ -10,6 +11,8 @@ async function ubahStatus(data: FormData) {
   });
   const selesai = data.get("aksi") === "selesai";
   const status = selesai ? "SELESAI" : "DIKERJAKAN";
+  const fotoBukti = selesai ? await unggahFoto(data.get("bukti") as File) : null;
+  if (selesai && !fotoBukti) return;
 
   await prisma.report.update({
     where: {
@@ -19,6 +22,7 @@ async function ubahStatus(data: FormData) {
     },
     data: {
       status,
+      fotoBukti,
       riwayat: { create: { status, userId: teknisi.id } },
     },
   });
@@ -45,14 +49,22 @@ export default async function Teknisi() {
             <p className="font-bold">{l.kategori} - {l.location.ruangan}</p>
             <p>{l.deskripsi}</p>
             <p className="text-sm text-blue-700">{l.status}</p>
+            {l.foto && <img src={l.foto} alt="Foto kerusakan" className="mt-2 rounded" />}
 
             {l.status !== "SELESAI" && (
-              <form action={ubahStatus} className="mt-2">
+              <form action={ubahStatus} className="mt-2 flex flex-col gap-2">
                 <input type="hidden" name="id" value={l.id} />
+                {l.status === "DIKERJAKAN" && (
+                  <label className="flex flex-col gap-1">
+                    Foto bukti
+                    <input type="file" name="bukti" required accept="image/jpeg,image/png"
+                        className="file:border file:rounded file:px-3 file:py-1 file:mr-3" />
+                  </label>
+                )}
                 <button
                   name="aksi"
                   value={l.status === "DIKERJAKAN" ? "selesai" : "mulai"}
-                  className="w-full bg-blue-700 text-white rounded p-2"
+                  className="bg-blue-700 text-white rounded p-2"
                 >
                   {l.status === "DIKERJAKAN" ? "Tandai Selesai" : "Mulai Kerjakan"}
                 </button>
