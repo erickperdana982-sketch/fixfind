@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { unggahFoto } from "@/lib/foto";
+import { wajibPeran } from "@/lib/sesi";
+import { keluar } from "@/lib/keluar";
 
 async function ubahStatus(data: FormData) {
   "use server";
 
-  const teknisi = await prisma.user.findUniqueOrThrow({
-    where: { email: "teknisi@kampus.test" },
-  });
+  const teknisi = await wajibPeran("TEKNISI"); // cek saat tombol diklik
   const selesai = data.get("aksi") === "selesai";
   const status = selesai ? "SELESAI" : "DIKERJAKAN";
   const fotoBukti = selesai ? await unggahFoto(data.get("bukti") as File) : null;
@@ -17,7 +17,7 @@ async function ubahStatus(data: FormData) {
   await prisma.report.update({
     where: {
       id: Number(data.get("id")),
-      teknisiId: teknisi.id,
+      teknisiId: teknisi.id, // hanya tugas miliknya
       status: selesai ? "DIKERJAKAN" : "DIVERIFIKASI",
     },
     data: {
@@ -32,15 +32,20 @@ async function ubahStatus(data: FormData) {
 
 export default async function Teknisi() {
   await connection();
+  const saya = await wajibPeran("TEKNISI"); // cek saat halaman dibuka
+
   const tugas = await prisma.report.findMany({
-    where: { teknisi: { email: "teknisi@kampus.test" } },
+    where: { teknisiId: saya.id },
     include: { location: true },
     orderBy: { dibuatPada: "desc" },
   });
 
   return (
     <main className="max-w-md mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Tugas Teknisi</h1>
+      <h1 className="text-2xl font-bold mb-2">Tugas Teknisi</h1>
+      <form action={keluar}>
+        <button className="underline mb-3">Keluar</button>
+      </form>
       {tugas.length === 0 && <p>Belum ada tugas.</p>}
 
       <ul className="flex flex-col gap-3">
@@ -58,7 +63,7 @@ export default async function Teknisi() {
                   <label className="flex flex-col gap-1">
                     Foto bukti
                     <input type="file" name="bukti" required accept="image/jpeg,image/png"
-                        className="file:border file:rounded file:px-3 file:py-1 file:mr-3" />
+                      className="file:border file:rounded file:px-3 file:py-1 file:mr-3" />
                   </label>
                 )}
                 <button

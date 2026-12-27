@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { wajibPeran } from "@/lib/sesi";
 
 export default async function DetailLaporan({
   params,
@@ -9,12 +10,13 @@ export default async function DetailLaporan({
   params: Promise<{ id: string }>;
 }) {
   await connection();
+  const saya = await wajibPeran("MAHASISWA");
   const { id } = await params;
   const nomor = Number(id);
   if (!Number.isInteger(nomor)) notFound();
 
   const laporan = await prisma.report.findFirst({
-    where: { id: nomor, pelapor: { email: "demo@kampus.test" } },
+    where: { id: nomor, pelaporId: saya.id }, // hanya laporan sendiri
     include: { location: true, riwayat: { orderBy: { waktu: "asc" } } },
   });
   if (!laporan) notFound();
@@ -28,12 +30,13 @@ export default async function DetailLaporan({
       <p>{laporan.location.gedung} - {laporan.location.ruangan}</p>
       <p className="mt-2">{laporan.deskripsi}</p>
       {laporan.foto && <img src={laporan.foto} alt="Foto kerusakan" className="mt-3 rounded" />}
-    {laporan.fotoBukti && (
-  <>
-    <h2 className="font-bold mt-4 mb-2">Bukti perbaikan</h2>
-    <img src={laporan.fotoBukti} alt="Bukti perbaikan" className="rounded" />
-  </>
-)}
+      {laporan.fotoBukti && (
+        <>
+          <h2 className="font-bold mt-4 mb-2">Bukti perbaikan</h2>
+          <img src={laporan.fotoBukti} alt="Bukti perbaikan" className="rounded" />
+        </>
+      )}
+
       <h2 className="font-bold mt-6 mb-2">Riwayat status</h2>
       <ul className="flex flex-col gap-3">
         {laporan.riwayat.map((r) => (

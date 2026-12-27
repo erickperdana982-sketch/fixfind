@@ -1,14 +1,13 @@
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { unggahFoto } from "@/lib/foto";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
+import { wajibPeran } from "@/lib/sesi";
 
 async function kirimLaporan(data: FormData) {
   "use server";
 
-  const pelapor = await prisma.user.findUniqueOrThrow({
-    where: { email: "demo@kampus.test" },
-  });
+  const pelapor = await wajibPeran("MAHASISWA");
 
   await prisma.report.create({
     data: {
@@ -26,6 +25,7 @@ async function kirimLaporan(data: FormData) {
 
 export default async function BuatLaporan() {
   await connection();
+  await wajibPeran("MAHASISWA");
   const lokasi = await prisma.location.findMany({ orderBy: { ruangan: "asc" } });
 
   return (

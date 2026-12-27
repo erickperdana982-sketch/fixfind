@@ -1,13 +1,13 @@
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { wajibPeran } from "@/lib/sesi";
+import { keluar } from "@/lib/keluar";
 
 async function prosesLaporan(data: FormData) {
   "use server";
 
-  const admin = await prisma.user.findUniqueOrThrow({
-    where: { email: "admin@kampus.test" },
-  });
+  const admin = await wajibPeran("ADMIN"); // cek saat tombol diklik
   const tolak = data.get("aksi") === "tolak";
   const status = tolak ? "DITOLAK" : "DIVERIFIKASI";
   const catatan = String(data.get("catatan") ?? "").trim();
@@ -27,6 +27,8 @@ async function prosesLaporan(data: FormData) {
 
 export default async function Admin() {
   await connection();
+  await wajibPeran("ADMIN"); // cek saat halaman dibuka
+
   const daftar = await prisma.report.findMany({
     include: { location: true },
     orderBy: { dibuatPada: "desc" },
@@ -35,13 +37,18 @@ export default async function Admin() {
 
   return (
     <main className="max-w-md mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Admin</h1>
+      <h1 className="text-2xl font-bold mb-2">Admin</h1>
+      <form action={keluar}>
+        <button className="underline mb-3">Keluar</button>
+      </form>
+
       <ul className="flex flex-col gap-3">
         {daftar.map((l) => (
           <li key={l.id} className="border rounded p-3">
             <p className="font-bold">{l.kategori} - {l.location.ruangan}</p>
             <p>{l.deskripsi}</p>
             <p className="text-sm text-blue-700">{l.status}</p>
+            {l.foto && <img src={l.foto} alt="Foto kerusakan" className="mt-2 rounded" />}
 
             {l.status === "DILAPORKAN" && (
               <form action={prosesLaporan} className="mt-2 flex flex-col gap-2">
