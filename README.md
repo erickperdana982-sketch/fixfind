@@ -18,7 +18,7 @@ Next.js, TypeScript, Tailwind CSS
 - [x] Detail laporan dan riwayat status
 - [x] Unggah foto kerusakan
 - [x] Foto bukti perbaikan
-- [ ] Login 3 peran
+- [x] Login 3 peran
 
 ## Cara menjalankan
 1. `npm install`
