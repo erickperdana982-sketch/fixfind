@@ -17,7 +17,7 @@ Next.js, TypeScript, Tailwind CSS
 - [x] Pembaruan status oleh teknisi
 - [x] Detail laporan dan riwayat status
 - [x] Unggah foto kerusakan
-- [ ] Foto bukti perbaikan
+- [x] Foto bukti perbaikan
 - [ ] Login 3 peran
 
 ## Cara menjalankan
